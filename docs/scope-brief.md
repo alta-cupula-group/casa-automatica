@@ -1,6 +1,7 @@
 # Casa Automática — Scope Brief v2
 
 > Status: **aprovado pelo operador em 11/09/2026**. Segue pendente a validação do scraping da SEFAZ-SP com nota real.
+> Alterado em 04/12/2026, pelo operador de produto: o que o caixa paga, contas fixas e variáveis, e a Etapa local com a casa em uso no `dev`.
 > Substitui o handoff original (`~/Documents/handoff.md`), incorporando as decisões tomadas em 11/09/2026. Nenhuma implementação começa antes da aprovação explícita deste documento. Pontos ainda não decididos estão marcados como **[A VALIDAR]** e devem ser levados ao operador antes de qualquer trabalho que dependa deles.
 
 ## 1. Contexto e objetivo final
@@ -38,7 +39,8 @@ Fases 2 a 4 não são projetadas em detalhe agora. A arquitetura só precisa nã
 
 **Contas do ledger:**
 - Cada `Person` é uma conta (moradores e convidados).
-- **Caixa da Casa** é uma conta do ledger. O dinheiro físico fica na conta bancária de um morador (hoje, o PicPay do operador). O sistema não segura, envia nem lê dinheiro real; ele registra propriedade. Quando alguém deposita no caixa, o ledger já reparte a propriedade entre os moradores. Quando o caixa paga uma conta da casa, o ledger desconta a parte de cada um.
+- **Caixa da Casa** é uma conta do ledger. O dinheiro físico fica numa conta bancária unificada, que recebe o Pix dos três moradores. O sistema não segura, envia nem lê dinheiro real; ele registra propriedade. Quando alguém deposita no caixa, o ledger já reparte a propriedade entre os moradores. Quando o caixa paga uma conta da casa, o ledger desconta a parte de cada um.
+- **O que o caixa paga.** Decidido em 2026-12-04. Aluguel, condomínio, gás e energia saem sempre do caixa. Mercado e qualquer outra despesa não passam por ele: quem pagou lança a despesa e escolhe os participantes.
 - **Saída de dinheiro é sempre manual**, feita por uma pessoa com o celular. Nunca haverá credencial no servidor capaz de enviar Pix.
 
 **Plano de contas (centros de custo):**
@@ -50,6 +52,12 @@ Fases 2 a 4 não são projetadas em detalhe agora. A arquitetura só precisa nã
 - Valor, data, centro de custo, quem pagou, participantes, e forma de divisão **por lançamento** (igual, por item, por percentual; detalhar na modelagem).
 - Participante pode ser qualquer `Person`, inclusive convidado.
 - **Arredondamento determinístico:** centavos de sobra vão um a um aos participantes em ordem fixa (maior resto). Nunca aleatório, para que qualquer cálculo seja reproduzível.
+
+**Contas da casa.** Decidido em 2026-12-04.
+- As contas pagas pelo caixa se dividem em partes iguais entre os moradores ativos.
+- **Conta fixa** é a que vem sempre com o mesmo valor. Hoje só o aluguel. Ela é um modelo guardado na casa, com o valor composto por linhas que somam ou subtraem. O modelo gera a despesa do mês. Mudou uma linha, como o IPTU, muda o modelo, e as despesas já geradas ficam como estavam.
+- **Conta variável** é a que muda todo mês, como condomínio com água, gás e energia. Ela é lançada quando o boleto chega, com o valor do boleto.
+- Valor e composição das contas são dado da casa, guardado no banco. Não entram em documento do repositório, que é público.
 
 **Ranking e sugestão:**
 - Ranking por saldo absoluto em reais, derivado do ledger.
@@ -83,6 +91,7 @@ Fases 2 a 4 não são projetadas em detalhe agora. A arquitetura só precisa nã
 ### 3.4 Transversal
 
 - **Casa como entidade e como tenant** (`House`), com chave estrangeira nas tabelas centrais. O `prod` guarda só a casa real. A casa de teste, para movimentações irreais, existe só no `dev`. Decidido pelo operador em 15/09/2026. Nenhum dado atravessa de uma casa para outra.
+- **Etapa local.** Decidido em 2026-12-04. Enquanto o sistema roda só em `localhost`, a casa do `dev` é a casa em uso, com os lançamentos reais. O `prod` passa a ser usado quando o sistema for para o servidor. Como os dados do `dev` chegam ao `prod` é decisão daquele momento. Consequência aceita: o MCP somente leitura do `dev` alcança dados reais da casa nessa etapa. Os testes automatizados continuam só em Postgres local.
 - **Auditoria de dados:** tabela de auditoria alimentada por trigger no Postgres, registrando quem alterou o quê e quando. Lançamentos do ledger já são imutáveis; a auditoria cobre cadastros, categorias, edições de despesa e de notas.
 - **Idioma:** código, tabelas e colunas em inglês. Textos de interface em pt-BR numa pasta de i18n desde o início.
 
@@ -154,6 +163,8 @@ O `prod` fica em São Paulo porque a API roda no servidor da casa, e cada consul
 1. **Infraestrutura:** projetos Supabase, monorepo, configuração de ambiente, Docker Compose, Caddy, pipeline de CI com deploy por SSH.
 2. **API:** schema e migrações, ledger, Pessoas, Financeiro, Calendário, NFC-e, OpenAPI, testes.
 3. **Frontend:** PWA consumindo o cliente gerado, telas do MVP.
+
+Exceção decidida em 2026-12-04: a **Etapa local** do `docs/fase 1/roadmap.md` corre antes do fim da infraestrutura. Ela entrega um recorte da API e do frontend que roda em `localhost`. O que endurece e expõe o servidor continua obrigatório antes de qualquer exposição.
 
 ## 7. Fora de escopo deste documento
 

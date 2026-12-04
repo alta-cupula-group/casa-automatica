@@ -19,6 +19,9 @@
 | 9 | Repositório na organização `alta-cupula-group` | **resolvida.** Decisão do operador em 2026-09-15. A conta pessoal dona virou organização, o repositório foi transferido, e os moradores viraram admin. Registrado em `docs/scope-brief.md`, seção 4 |
 | 11 | Relatório de exploração da `M1.2` sem ordem | **resolvida.** Em 2026-09-17 apareceu, fora do controle de versão, um relatório de exploração da `M1.2` assinado por Claude Code em 2026-09-15. Nenhuma ordem o pediu, e ninguém o revisou. Decisão do operador: o arquivo sai do repositório e vira material bruto, guardado na máquina onde foi encontrado. A `M1.2` roda pelo ciclo normal quando for aberta, e quem explorar pode citar esse material. Parte dele está velha: os projetos Supabase foram apagados e recriados em 2026-09-16 |
 | 10 | Projetos Supabase apagados e recriados | **resolvida.** Em 2026-09-16 o operador apagou os projetos antigos, inclusive o que servia de `dev`, e criou tudo de novo no mesmo dia: duas organizações gratuitas separadas, `Alta Cúpula` com `casa-automatica-prod` em São Paulo, e `Alta Cúpula Dev` com `casa-automatica-dev` em Oregon. Data API desligada nos dois. Os outros dois moradores entraram nas duas organizações. Nomes e regiões em `docs/scope-brief.md`, seção 4. A `M1.2` deixa de estar travada |
+| 12 | Operadores por área | **resolvida.** Combinado pelos três moradores e registrado em 2026-12-04. Bernardo e Lucas operam produto, desenvolvimento e banco de dados. Marcos opera servidor, nuvem, CI e deploy. `AGENTS.md`, regra 01 e regra 04 alterados na mesma data |
+| 13 | Etapa local | **resolvida.** Decisão do operador de produto em 2026-12-04. Um recorte da API e do web roda em `localhost` contra o `dev` antes do resto da infraestrutura. A casa do `dev` é a casa em uso nessa etapa. O caixa paga aluguel, condomínio, gás e energia, em partes iguais. Conta fixa vira modelo, e conta variável se lança pelo boleto. `docs/scope-brief.md` e `roadmap.md` alterados na mesma data |
+| 14 | `M1.3` marcada `em execução` sem código | **resolvida.** O executor despachado em 2026-09-22 não entregou nada. A branch da unidade levou à `main` só o contrato. O cabeçalho do contrato já dizia `aprovada`. Em 2026-12-04 o estado volta a `aprovada`, e a execução recomeça pela fila da Etapa local |
 
 Item `[A VALIDAR]` vira ordem de exploração própria antes da unidade que depende dele.
 Ver `docs/processo/04-decisoes.md`.
@@ -32,7 +35,7 @@ Do `roadmap.md`. Um marco vira uma ou mais unidades no fatiamento.
 | M0 | Fundação do repositório | `M0.1` | **fechado** em 2026-09-13 |
 | M1 · Banco | Banco e ambientes | `M1.1`, `M1.2`, `M1.3` | fatiado em 2026-09-12. Entrega da `M1.3` ampliada com Row Level Security em 2026-09-20, para cobrir o que o roadmap passou a exigir |
 | M1 · CI | Pipeline de CI e deploy | `M1.4`, `M1.5`, `M1.6`, `M1.7`, `M1.8`, `M1.9`, `M1.10` | fatiado em 2026-09-12, `M1.7` acrescentada, `M1.8` e `M1.9` promovidas do backlog, e `M1.10` acrescentada, todas em 2026-09-20. `M1.4` fechada em 2026-09-16, `M1.5` fechada em 2026-09-20, `M1.7` fechada em 2026-10-01 |
-| M2 | Esqueleto da API e autenticação | — | não fatiado. Herda da revisão de `M0.1`: porta inteira entre 1 e 65535 vira item de DoD da unidade que sobe o servidor. Herda de `docs/scope-brief.md` §3.5 (2026-09-20): sessão amarrada a cookie, proteção contra CSRF e rate limit viram critério de pronto. Herda da revisão de `M1.2`: a imagem da API leva `apps/api/certs/supabase-ca.crt`, e a API conecta como `api_app` |
+| M2 | Esqueleto da API e autenticação | — | não fatiado. Recorte `M2.1` na fila da Etapa local, decidido em 2026-12-04. Herda da revisão de `M0.1`: porta inteira entre 1 e 65535 vira item de DoD da unidade que sobe o servidor. Herda de `docs/scope-brief.md` §3.5 (2026-09-20): sessão amarrada a cookie, proteção contra CSRF e rate limit viram critério de pronto. Herda da revisão de `M1.2`: a imagem da API leva `apps/api/certs/supabase-ca.crt`, e a API conecta como `api_app` |
 | M3 | Módulo Pessoas | — | não fatiado |
 | M4 | Ledger e plano de contas | — | não fatiado |
 | M5 · Despesas | Despesas, divisão e acertos | — | não fatiado |
@@ -94,6 +97,23 @@ entregou; o contrato dela não pedia nada disso.
 `ordem.md` e `exploracao.md`, e não tem contrato nem execução. Ela fecha quando o
 operador escreve, no fim de `exploracao.md`, o que fazer com o resultado.
 
+## Fila da Etapa local
+
+Decidida pelo operador de produto em 2026-12-04. Vale por cima da fila da seção seguinte
+para a trilha do banco e para o código de domínio. A trilha da CI segue com o operador de
+infraestrutura, em paralelo, e não trava esta fila. O recorte de cada unidade está em
+`roadmap.md`, seção Etapa local. Os ids e o fatiamento fino saem de cada ordem.
+
+| # | Recorte | Unidade | Por que nesta posição |
+|---|---|---|---|
+| 1 | casa e auditoria | `M1.3-house-e-auditoria` | contrato já aprovado. Toda tabela seguinte copia o RLS e a auditoria dela |
+| 2 | API local | `M2.1` | dá à API a conexão como `api_app` com a casa por transação, que todas as rotas usam |
+| 3 | pessoas | `M3.1` | conta do ledger e participante de despesa são pessoas |
+| 4 | ledger | `M4.1` | despesa e conta da casa são lançamentos no ledger |
+| 5 | despesas e contas da casa | `M5.1` | entrega a divisão do aluguel e das contas do caixa |
+| 6 | NFC-e | `M6.1` | gera despesa, então vem depois dela |
+| 7 | web local | `M8.1` em diante | pode começar depois da posição 2, uma tela por recorte já fechado |
+
 ## Ordem de trabalho
 
 Fechadas até aqui: `M0.1` e `M1.1` em 2026-09-13, `M1.4` em 2026-09-16, `M1.5` em
@@ -132,10 +152,10 @@ roadmap a entrega no M11.
 | `M0.1-monorepo-base` | M0 | dividida | `fechada` | — | 2026-09-13, GATE 2 vencido. Branch na `main` |
 | `M1.1-validar-supabase` | M1 · Banco | só exploração | `fechada` | — | 2026-09-12, veredito do operador registrado |
 | `M1.2-ambientes-e-migracoes` | M1 · Banco | dividida | `fechada` | `M0.1`, `M1.1` | 2026-09-21, GATE 2 vencido. `dev` e `prod` migrados, `api_app` nos dois. O operador reaprovou a alteração do item 10. Observações viraram as linhas 5 a 8 do backlog e uma herança do M2 |
-| `M1.3-house-e-auditoria` | M1 · Banco | dividida | `em execução` | `M1.2` | 2026-09-22, executor despachado na branch `unidade/M1.3-house-e-auditoria`, com contexto zerado. GATE 1 vencido na mesma data, sem ressalva. Relatório entregue com o veredito do operador sobre PO1 a PO7 na mesma data. Achado 7 da exploração virou a linha 9 do backlog, e a cópia do código de CLI virou a linha 10 |
+| `M1.3-house-e-auditoria` | M1 · Banco | dividida | `aprovada` | `M1.2` | 2026-12-04, volta a `aprovada` pela pendência 14, primeira da fila da Etapa local. Antes: 2026-09-22, executor despachado na branch `unidade/M1.3-house-e-auditoria`, com contexto zerado. GATE 1 vencido na mesma data, sem ressalva. Relatório entregue com o veredito do operador sobre PO1 a PO7 na mesma data. Achado 7 da exploração virou a linha 9 do backlog, e a cópia do código de CLI virou a linha 10 |
 | `M1.4-ci-verificacao` | M1 · CI | dividida | `fechada` | `M0.1` | 2026-09-16, GATE 2 vencido. Duas ressalvas viraram linhas do backlog |
 | `M1.5-compose-e-caddy` | M1 · CI | dividida | `fechada` | `M0.1` para explorar, `M1.4` fechada | 2026-09-20, GATE 2 vencido. Revisão aprovada sem correções obrigatórias, DoD do contrato e DoD geral inteiramente atendidos (item 6 confirmado depois que o Docker passou a funcionar na máquina da execução, com WSL instalado). Operador aprovou a entrega |
-| `M1.6-deploy-na-casa` | M1 · CI | dividida | `planejada` | `M1.4`, `M1.5` | 2026-09-12, fatiada |
+| `M1.6-deploy-na-casa` | M1 · CI | dividida | `planejada` | `M1.4`, `M1.5`, M2 inteiro | 2026-12-04, passa a depender do M2 inteiro pela Etapa local. Antes: 2026-09-12, fatiada |
 | `M1.7-lint` | M1 · CI | dividida | `fechada` | `M1.4` | 2026-10-01, GATE 2 vencido. Revisor separado aprovou com ressalva, sem correções, e o operador aprovou a entrega. CI verde na PR 35. A ressalva virou a linha 11 do backlog |
 | `M1.8-cabecalhos-seguranca` | M1 · CI | dividida | `planejada` | `M1.5` | 2026-09-20, promovida do backlog e fatiada |
 | `M1.9-auditoria-dependencias` | M1 · CI | dividida | `planejada` | `M1.4` | 2026-09-20, promovida do backlog e fatiada |

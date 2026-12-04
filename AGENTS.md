@@ -3,7 +3,9 @@
 Software da casa de três moradores. Produto real e projeto de estudo. Time pequeno,
 informal, trabalha nas horas vagas. **Processos leves, mas escritos.**
 
-O operador é o Marcos. Ele é a última palavra em produto, arquitetura e escopo.
+Há operadores por área desde 2026-12-04. Bernardo e Lucas são a última palavra em produto,
+desenvolvimento e banco de dados. Marcos é a última palavra em servidor, nuvem, CI e
+deploy. A divisão está em `docs/processo/01-papeis.md`.
 
 Este arquivo vale para qualquer ferramenta de IA. Leia-o inteiro antes de qualquer tarefa,
 e depois leia as regras em `docs/processo/`.

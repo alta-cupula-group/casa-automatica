@@ -9,11 +9,25 @@ Em ferramenta sem subagente, cada papel começa numa conversa nova, com o prompt
 
 ## Operador
 
-Marcos. Humano. Não é um agente.
+Humano. Não é um agente. Cada área tem o seu operador. Os três moradores combinaram a
+divisão, registrada em 2026-12-04.
 
-Decide: escopo, produto, arquitetura, prioridade, e o veredito final de cada gate.
-Aprova contratos e entregas. Pode vetar qualquer coisa em qualquer momento, inclusive
-uma ordem já emitida.
+| Área | Operador | O que entra |
+|---|---|---|
+| Produto e desenvolvimento | Bernardo e Lucas | regras de negócio, modelagem, schema, migrações, API e web |
+| Infraestrutura | Marcos | servidor, VM, Docker, Caddy, Cloudflare, projetos Supabase, CI e deploy |
+
+- Bernardo e Lucas têm o mesmo papel. A aprovação de um dos dois basta para um gate.
+- Unidade que toca as duas áreas precisa do operador de cada uma, cada um na sua parte.
+- Schema e migração são da área de produto. Qualquer um dos três moradores aplica
+  migração no `dev` e no `prod` pelo `db:migrate`.
+- Criar, apagar ou configurar projeto Supabase é da área de infraestrutura.
+
+O operador decide, na sua área: escopo, produto, arquitetura, prioridade, e o veredito
+final de cada gate. Aprova contratos e entregas. Pode vetar qualquer coisa da sua área em
+qualquer momento, inclusive uma ordem já emitida.
+
+No resto dos documentos, "o operador" quer dizer o operador da área da decisão.
 
 Nada que dependa de uma decisão do operador anda sem ele. Quando a resposta do operador
 é o que falta, o agente **para e pergunta** — não escolhe o caminho mais provável.
