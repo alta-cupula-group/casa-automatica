@@ -18,7 +18,7 @@ Conflito entre dois níveis não se resolve escolhendo o mais conveniente. Vai p
 
 ## O que exige o operador
 
-Sempre, sem exceção:
+O operador é o da área da decisão, como diz a regra 01. Sempre, sem exceção:
 - qualquer decisão de produto: o que o sistema faz, para quem, com qual regra de negócio;
 - modelagem de dados que afete entidades centrais: `house`, `person`, `residency`,
   `account`, `ledger_entry`, `cost_center`, `expense`, `settlement`, `event`;

@@ -3,6 +3,7 @@
 > Status: **validado pelo operador em 12/09/2026**. Registrado pelo condutor na mesma data.
 > Alterado pelo operador em 15/09/2026: M1 · Banco volta a ter dois projetos Supabase, `dev` e `prod`, com a casa de teste só no `dev`. M1 · CI ganhou checagem de tipos na CI, git hook local e proteção da `main`, para que a verificação não dependa do relato de nenhuma ferramenta de IA.
 > Alterado pelo operador em 20/09/2026: a seção 3.5 do `scope-brief.md` fixou os requisitos de segurança. M1 · Banco ganhou Row Level Security, M2 ganhou sessão por cookie, CSRF e rate limit, e M1 · CI ganhou os cabeçalhos HTTP de segurança e a auditoria de dependências vulneráveis.
+> Alterado pelo operador de produto em 04/12/2026: nasce a Etapa local, que antecipa um recorte da API e do frontend para rodar em `localhost`. O M2 deixa de depender de M1 · CI. A `M1.6-deploy-na-casa` passa a depender do M2 inteiro.
 > Base: [../scope-brief.md](../scope-brief.md) v2, aprovado em 11/09/2026. A validação do scraping da SEFAZ-SP com nota real foi concluída em 12/09/2026.
 > Unidade de planejamento: **marco (M)**, não data. O time trabalha nas horas vagas, então cada marco tem entregáveis verificáveis e um critério de pronto, e nada de prazo fixo. A ordem é obrigatória; marcos com o mesmo número podem andar em paralelo.
 
@@ -11,6 +12,39 @@
 - **Entrega:** o que existe no repositório ao fim do marco.
 - **Pronto quando:** critério objetivo, verificável por qualquer pessoa do time. O DoD geral (próximo artefato) vale por cima de todos.
 - **Depende de:** marcos que precisam estar prontos antes.
+
+---
+
+## Etapa local — o mínimo da casa em `localhost`
+
+Decidida pelo operador de produto em 04/12/2026. Ela vem antes do resto das Etapas 1 a 3.
+
+**Objetivo:** o caixa paga o aluguel e as contas variáveis, e a parte de cada morador aparece no saldo. Uma nota de mercado vira despesa dividida. Tudo roda em `localhost`, contra o `dev`.
+
+**Regras da etapa:**
+- A API escuta só em `127.0.0.1`. Nada desta etapa vai para o servidor nem para a internet.
+- Sob essa condição, ficam para depois a validação do JWT do Supabase Auth, a sessão por cookie, o CSRF, o rate limit e o login no web.
+- A API resolve a casa pela configuração. O morador que age vem de uma escolha na tela. Esse ponto mora num único middleware, que o resto do M2 troca pela autenticação.
+- O item H2 do DoD geral é cumprido pela exceção que ele mesmo prevê: o contrato de cada rota escreve o motivo.
+- Não ficam para depois: dinheiro em centavos, rateio pelo maior resto, ledger imutável, RLS e auditoria por casa, migrações versionadas, teste da NFC-e contra HTML gravado, e o resto do DoD geral.
+- Cada unidade da etapa é um recorte de um marco existente, com o id do marco, como `M2.1` ou `M4.1`. O resto do marco vem depois, em unidades próprias.
+- Na etapa, a ordem entre os recortes é a fila de `docs/fase 1/estado.md`. As dependências entre M2 e M10 voltam a valer para o resto de cada marco.
+
+| Recorte | Marco | Entrega | Fica para depois |
+|---|---|---|---|
+| casa e auditoria | M1 · Banco | `M1.3-house-e-auditoria`, como aprovada | nada |
+| API local | M2 | Fastify e Zod, `GET /health`, erro padronizado, OpenAPI gerado, conexão como `api_app` com a casa por transação, morador escolhido sem autenticação | JWT, cookie, CSRF, rate limit |
+| pessoas | M3 | `person`, `residency` com vigência, só morador ativo escreve | etiquetas, `user_profile`, convite |
+| ledger | M4 | o M4 inteiro, com a conta Caixa da Casa | nada |
+| despesas e contas da casa | M5 · Despesas | despesa com divisão igual, por percentual e por item, maior resto, depósito no caixa, conta fixa como modelo, conta variável paga pelo caixa | acerto, QR Pix, ranking, sugestão, fechamento |
+| NFC-e | M6 | o M6 inteiro, com a URL do QR colada à mão | nada |
+| web local | M8, M9 e M10 | React e Vite, textos na pasta de i18n, escolha do morador, telas de pessoas, despesa, saldos, contas da casa e revisão da nota | PWA, login, câmera, calendário, cliente gerado |
+
+M5 · Calendário e M7 não têm recorte na etapa.
+
+**Pronto quando:** um mês de aluguel e uma conta variável são lançados pelo caixa no `dev`, e o saldo de cada morador mostra a parte certa; uma nota real de mercado, colada como URL, vira despesa dividida; o `README.md` diz como subir API e web em `localhost` contra o `dev`.
+
+**Depende de:** M0 e M1 · Banco. Não depende de M1 · CI.
 
 ---
 
@@ -39,7 +73,7 @@
 **Entrega:** Fastify + Zod com geração de OpenAPI em `docs/openapi.json` a partir dos schemas; validação do JWT do Supabase Auth em todas as rotas; middleware que resolve usuário → `person` → morador ativo da `house`; rota `GET /health`; erro padronizado; módulo `people` vazio como modelo de estrutura de módulo; sessão amarrada a cookie, proteção contra CSRF e rate limit na API, como o
 `docs/scope-brief.md`, seção 3.5, exige.
 **Pronto quando:** uma requisição sem token recebe 401, com token válido de morador ativo recebe 200 em `/health`; OpenAPI gerado valida num linter; teste de integração sobe a API contra o Postgres local; remover o cookie de sessão do navegador desloga, sem outro estado de login sobrevivendo; requisição repetida além do limite recebe 429; requisição que muda estado sem prova de origem própria recebe 403.
-**Depende de:** M1 (ambos).
+**Depende de:** M1 · Banco. Alterado em 04/12/2026: antes dependia também de M1 · CI. Expor a API exige o M2 inteiro, pela `M1.6-deploy-na-casa`.
 
 ### M3 · Módulo Pessoas
 **Entrega:** schema `person`, `person_tag` (visitante, prestador, parente), `residency` (morador com vigência), `user_profile` (ligação Supabase Auth ↔ person); CRUD de pessoas; entrada e saída de morador; fluxo de convite: morador ativo cria `person` e gera convite; quem aceita vira `user_profile`; regra "só morador ativo edita" aplicada centralmente.
